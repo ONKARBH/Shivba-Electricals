@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>⚡ SHIVBA ELECTRICALS – Price Manager</title>
+  <style>
+    /* ---------- GLOBAL RESET & THEME ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    :root {
+      --bg-dark: #121212;
+      --bg-card: #1e1e1e;
+      --bg-input: #2a2a2a;
+      --primary: #ff8c00;
+      --primary-glow: rgba(255, 140, 0, 0.25);
+      --text-light: #f0f0f0;
+      --text-muted: #aaaaaa;
+      --border-subtle: #2c2c2c;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --radius: 14px;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 12px 30px;
+      /* circuit-like subtle pattern via radial gradients */
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255, 140, 0, 0.03) 0%, transparent 20%),
+        radial-gradient(circle at 80% 70%, rgba(255, 140, 0, 0.03) 0%, transparent 25%),
+        repeating-linear-gradient(45deg, rgba(255, 140, 0, 0.01) 0px, rgba(255, 140, 0, 0.01) 2px, transparent 2px, transparent 8px);
+      background-attachment: fixed;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      text-align: center;
+      padding: 24px 10px 12px;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .header h1 span {
+      color: var(--primary);
+      filter: drop-shadow(0 0 6px var(--primary));
+      font-size: 2.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    /* circuit accent line */
+    .circuit-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), #ffb347, var(--primary), transparent);
+      width: 80%;
+      margin: 12px auto 6px;
+      border-radius: 10px;
+      opacity: 0.5;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    /* ---------- SEARCH + ADD ROW ---------- */
+    .search-add-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 12px;
+      width: 100%;
+    }
+
+    .search-wrapper {
+      flex: 1;
+      min-width: 0; /* allows shrink */
+      position: relative;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      padding: 14px 16px 14px 42px;
+      border-radius: 50px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-light);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow), inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .search-wrapper::before {
+      content: "🔍";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .btn-add {
+      background: var(--primary);
+      border: none;
+      color: #121212;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-add:hover,
+    .btn-add:active {
+      background: #ff9e2b;
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(255, 140, 0, 0.5);
+    }
+
+    /* ---------- PRODUCT LIST (CARDS / TABLE) ---------- */
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      transition: background 0.2s, box-shadow 0.2s;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 1px solid #2a2a2a;
+    }
+
+    .product-card:hover {
+      background: #252525;
+      box-shadow: 0 4px 12px rgba(255, 140, 0, 0.15);
+    }
+
+    .product-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px 20px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .product-company {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #2a2a2a;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .product-price {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      text-shadow: 0 0 8px rgba(255, 140, 0, 0.4);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .product-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid #333;
+      color: var(--text-light);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.15s;
+      background: #1e1e1e;
+    }
+
+    .action-btn.edit {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .action-btn.edit:hover {
+      background: var(--primary);
+      color: #121212;
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    .action-btn.delete {
+      color: #e74c3c;
+      border-color: #e74c3c;
+    }
+
+    .action-btn.delete:hover {
+      background: #e74c3c;
+      color: white;
+      box-shadow: 0 0 12px #e74c3c;
+    }
+
+    /* empty state */
+    .empty-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--primary);
+      font-size: 1rem;
+    }
+
+    /* ---------- MENU / BACKUP BUTTONS ---------- */
+    .backup-menu {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: 16px 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .backup-btn {
+      background: var(--bg-card);
+      border: 1px solid #333;
+      color: var(--text-light);
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .backup-btn:hover {
+      border-color: var(--primary);
+      background: #252525;
+      box-shadow: 0 0 8px var(--primary-glow);
+    }
+
+    /* ---------- MODAL ---------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--primary-glow);
+      border: 1px solid #333;
+      transform: scale(0.95);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-input);
+      border: 1px solid #3a3a3a;
+      border-radius: 14px;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+      border: none;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #121212;
+      box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #ff9e2b;
+      box-shadow: 0 6px 16px rgba(255, 140, 0, 0.5);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #444;
+      color: var(--text-light);
+    }
+
+    .btn-secondary:hover {
+      background: #2a2a2a;
+    }
+
+    /* toast message */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-card);
+      color: var(--primary);
+      padding: 12px 24px;
+      border-radius: 40px;
+      border: 1px solid var(--primary);
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.8);
+      transition: transform 0.3s;
+      z-index: 2000;
+      font-size: 0.9rem;
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- MOBILE FINE-TUNING ---------- */
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.8rem;
+      }
+      .header h1 span {
+        font-size: 2rem;
+      }
+      .product-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .product-price {
+        margin-left: 0;
+      }
+      .product-actions {
+        margin-left: auto;
+      }
+      .search-add-row {
+        gap: 8px;
+      }
+      .btn-add {
+        padding: 14px 14px;
+        font-size: 0.85rem;
+      }
+      .backup-menu {
+        justify-content: center;
+      }
+      .product-card {
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .btn-add {
+        padding: 12px 12px;
+      }
+      .search-wrapper input {
+        padding-left: 38px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <div class="header">
+      <h1><span>⚡</span> SHIVBA ELECTRICALS</h1>
+      <div class="subtitle">Electrical Products & Price Manager</div>
+      <div class="circuit-line"></div>
+    </div>
+
+    <!-- SEARCH + ADD BUTTON (same row) -->
+    <div class="search-add-row">
+      <div class="search-wrapper">
+        <input type="text" id="searchInput" placeholder="Search by product or company..." autocomplete="off">
+      </div>
+      <button class="btn-add" id="addProductBtn">+ Add Product</button>
+    </div>
+
+    <!-- BACKUP MENU -->
+    <div class="backup-menu">
+      <button class="backup-btn" id="exportBackupBtn">⬇ Export Backup</button>
+      <button class="backup-btn" id="importBackupBtn">⬆ Import Backup</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <div id="productList" class="product-list">
+      <!-- dynamically populated -->
+    </div>
+  </div>
+
+  <!-- MODAL FOR ADD / EDIT -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">⚡ Add Product</h2>
+      <form id="productForm">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="productNameInput" placeholder="e.g., LED Bulb 9W" required>
+        </div>
+        <div class="form-group">
+          <label>Product Company *</label>
+          <input type="text" id="productCompanyInput" placeholder="e.g., Philips" required>
+        </div>
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="productPriceInput" placeholder="e.g., 120" min="0" step="0.01" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">Product saved!</div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ---------- CONSTANTS ----------
+      const STORAGE_KEY = 'shivba_electricals_products';
+      const SAMPLE_PRODUCTS = [
+        { id: 'sample-1', name: 'LED Bulb 9W', company: 'Philips', price: 120 },
+        { id: 'sample-2', name: 'Ceiling Fan', company: 'Havells', price: 1800 }
+      ];
+
+      // ---------- STATE ----------
+      let products = [];
+      let editingProductId = null; // null = add mode, string = edit mode
+
+      // ---------- DOM ELEMENTS ----------
+      const productListEl = document.getElementById('productList');
+      const searchInput = document.getElementById('searchInput');
+      const addProductBtn = document.getElementById('addProductBtn');
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalTitle = document.getElementById('modalTitle');
+      const productForm = document.getElementById('productForm');
+      const productNameInput = document.getElementById('productNameInput');
+      const productCompanyInput = document.getElementById('productCompanyInput');
+      const productPriceInput = document.getElementById('productPriceInput');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const importBackupBtn = document.getElementById('importBackupBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const toastEl = document.getElementById('toast');
+
+      // ---------- UTILITIES ----------
+      function generateId() {
+        return 'prod-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      // ---------- LOCALSTORAGE ----------
+      function loadProducts() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              products = parsed;
+              return;
+            }
+          } catch (e) {
+            console.warn('Failed to parse stored products, using samples.');
+          }
+        }
+        // If nothing stored or invalid, load samples and save them
+        products = SAMPLE_PRODUCTS.map(p => ({ ...p })); // clone
+        saveProducts();
+      }
+
+      function saveProducts() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      }
+
+      // ---------- RENDER PRODUCT LIST ----------
+      function renderProducts(filterText = '') {
+        const query = filterText.trim().toLowerCase();
+        let filtered = products;
+
+        if (query !== '') {
+          filtered = products.filter(p => {
+            return p.name.toLowerCase().includes(query) ||
+                   p.company.toLowerCase().includes(query);
+          });
+        }
+
+        if (filtered.length === 0) {
+          productListEl.innerHTML = `<div class="empty-message">🔌 No products found. Try a different search or add a new product.</div>`;
+          return;
+        }
+
+        // Build HTML
+        let html = '';
+        filtered.forEach(product => {
+          const priceFormatted = Number(product.price).toLocaleString('en-IN');
+          html += `
+            <div class="product-card" data-id="${product.id}">
+              <div class="product-info">
+                <span class="product-name">${escapeHtml(product.name)}</span>
+                <span class="product-company">${escapeHtml(product.company)}</span>
+                <span class="product-price">₹${priceFormatted}</span>
+              </div>
+              <div class="product-actions">
+                <button class="action-btn edit" data-id="${product.id}" title="Edit product">✎</button>
+                <button class="action-btn delete" data-id="${product.id}" title="Delete product">🗑</button>
+              </div>
+            </div>
+          `;
+        });
+        productListEl.innerHTML = html;
+      }
+
+      // simple HTML escape to prevent XSS when rendering user input
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // ---------- OPEN MODAL (ADD) ----------
+      function openAddModal() {
+        editingProductId = null;
+        modalTitle.textContent = '⚡ Add Product';
+        productNameInput.value = '';
+        productCompanyInput.value = '';
+        productPriceInput.value = '';
+        modalOverlay.classList.add('active');
+        productNameInput.focus();
+      }
+
+      // ---------- OPEN MODAL (EDIT) ----------
+      function openEditModal(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+        editingProductId = productId;
+        modalTitle.textContent = '✎ Edit Product';
+        productNameInput.value = product.name;
+        productCompanyInput.value = product.company;
+        productPriceInput.value = product.price;
+        modalOverlay.classList.add('active');
+        productNameInput.focus();
+      }
+
+      // ---------- CLOSE MODAL ----------
+      function closeModal() {
+        modalOverlay.classList.remove('active');
+        editingProductId = null;
+        productForm.reset();
+      }
+
+      // ---------- SAVE PRODUCT (ADD OR EDIT) ----------
+      function handleSaveProduct(e) {
+        e.preventDefault();
+
+        const name = productNameInput.value.trim();
+        const company = productCompanyInput.value.trim();
+        const priceRaw = productPriceInput.value.trim();
+
+        if (!name || !company || !priceRaw) {
+          alert('All fields are required.');
+          return;
+        }
+
+        const price = parseFloat(priceRaw);
+        if (isNaN(price) || price < 0) {
+          alert('Please enter a valid positive price.');
+          return;
+        }
+
+        if (editingProductId) {
+          // EDIT
+          const index = products.findIndex(p => p.id === editingProductId);
+          if (index !== -1) {
+            products[index] = {
+              ...products[index],
+              name: name,
+              company: company,
+              price: price
+            };
+          }
+          showToast('Product updated!');
+        } else {
+          // ADD
+          const newProduct = {
+            id: generateId(),
+            name: name,
+            company: company,
+            price: price
+          };
+          products.push(newProduct);
+          showToast('Product added!');
+        }
+
+        saveProducts();
+        renderProducts(searchInput.value);
+        closeModal();
+      }
+
+      // ---------- DELETE PRODUCT ----------
+      function deleteProduct(productId) {
+        if (!confirm('Are you sure you want to delete this product?')) return;
+        products = products.filter(p => p.id !== productId);
+        saveProducts();
+        renderProducts(searchInput.value);
+        showToast('Product deleted.');
+      }
+
+      // ---------- SEARCH ----------
+      searchInput.addEventListener('input', function() {
+        renderProducts(this.value);
+      });
+
+      // ---------- EVENT DELEGATION FOR PRODUCT ACTIONS ----------
+      productListEl.addEventListener('click', function(e) {
+        const target = e.target.closest('button');
+        if (!target) return;
+
+        const productId = target.getAttribute('data-id');
+        if (!productId) return;
+
+        if (target.classList.contains('edit')) {
+          openEditModal(productId);
+        } else if (target.classList.contains('delete')) {
+          deleteProduct(productId);
+        }
+      });
+
+      // ---------- BACKUP: EXPORT ----------
+      function exportBackup() {
+        const dataStr = JSON.stringify(products, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'shivba_electricals_backup_' + new Date().toISOString().slice(0,10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exported!');
+      }
+
+      // ---------- BACKUP: IMPORT ----------
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) {
+              alert('Invalid backup file: expected an array of products.');
+              return;
+            }
+
+            // Validate each product and assign new id if duplicate exists
+            const existingIds = new Set(products.map(p => p.id));
+            let addedCount = 0;
+            let skippedCount = 0;
+
+            imported.forEach(item => {
+              if (!item.name || !item.company || item.price === undefined) {
+                skippedCount++;
+                return;
+              }
+              const price = parseFloat(item.price);
+              if (isNaN(price) || price < 0) {
+                skippedCount++;
+                return;
+              }
+
+              let newId = item.id || generateId();
+              // Avoid duplicate IDs
+              if (existingIds.has(newId)) {
+                newId = generateId();
+              }
+              existingIds.add(newId);
+
+              products.push({
+                id: newId,
+                name: String(item.name),
+                company: String(item.company),
+                price: price
+              });
+              addedCount++;
+            });
+
+            saveProducts();
+            renderProducts(searchInput.value);
+            showToast(`Imported ${addedCount} product(s)` + (skippedCount ? `, skipped ${skippedCount} invalid.` : '.'));
+          } catch (err) {
+            alert('Invalid JSON file. Please upload a valid backup.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------- ATTACH EVENT LISTENERS ----------
+      addProductBtn.addEventListener('click', openAddModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+      productForm.addEventListener('submit', handleSaveProduct);
+
+      // close modal by clicking overlay (optional, but nice)
+      modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+          closeModal();
+        }
+      });
+
+      // Backup buttons
+      exportBackupBtn.addEventListener('click', exportBackup);
+      importBackupBtn.addEventListener('click', function() {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        importBackup(file);
+        importFileInput.value = ''; // reset
+      });
+
+      // ---------- INITIALIZE ----------
+      loadProducts();
+      renderProducts('');
+
+      // Ensure sample products are only added if storage empty (handled by loadProducts)
+      // Prevent duplicate sample insertion: loadProducts already handles it.
+
+      // Expose for debugging (optional)
+      window.__shivba = { products, renderProducts, saveProducts };
+
+    })();
+  </script>
+</body>
+</html>
